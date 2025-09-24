@@ -37,6 +37,7 @@ public class PredicateTest {
         productMessage2.setRoleCode("steadfast");
         productMessage2.setRoleName("时间啊时间");
         list.add(productMessage2);
+        System.out.println("测试");
         return list;
     }
 }
