@@ -1,0 +1,56 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /orderService
+spring:
+  application:
+    name: orderService
+  cloud:
+    nacos: #启动配置管理（自动加载配置）
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: a5306af5-e727-4766-8760-cb2ce15978dc
+        file-extension: yml
+        group: dev
+        refresh-enabled: true
+        import-check:
+          enabled: false
+      discovery: #将服务注册到nacos服务中心
+        server-addr: 127.0.0.1:8848
+        namespace: a5306af5-e727-4766-8760-cb2ce15978dc
+#  datasource:
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    url: jdbc:mysql://10.6.58.66:3306/invest_manage_service_test?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+#    username: root
+#    password: mysql123456
+#    name: note
+#    type: com.alibaba.druid.pool.DruidDataSource
+
+#    driver-class-name: oracle.jdbc.driver.OracleDriver
+#    url: jdbc:oracle:thin:@10.247.163.109:1521:orctest
+#    username: suip_ac
+#    password: suip_ac
+#    initialSize: 5
+#    minIdle: 5
+#    maxActive: 20
+#    maxWait: 60000
+#    timeBetweenEvictionRunsMillis: 300000
+#    minEvictableIdleTimeMillis: 300000
+#    validationQuery: SELECT 1 from DUAL
+#    testWhileIdle: true
+#    testOnBorrow: true
+#    testOnReturn: false
+#    poolPreparedStatements: true
+#    maxPoolPreparedStatementPerConnectionSize: 20
+#    filters: stat,log4j
+#    connectionProperties:
+#      druid.stat.mergeSql: true
+#      druid.stat.slowSqlMillis: 5000
+  config:
+    activate:
+      on-profile: dev
+mybatis:
+  mapper-locations: classpath:/mapper/*Mapper.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true

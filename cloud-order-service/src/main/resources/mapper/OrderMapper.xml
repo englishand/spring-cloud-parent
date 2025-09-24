@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+
+<mapper namespace="org.example.dao.OrderDao">
+
+    <resultMap id="BaseResultMap" type="org.example.entity.OrderMessage">
+        <result column="ID" property="id" jdbcType="VARCHAR" />
+        <result column="USER_ID" property="userId" jdbcType="VARCHAR" />
+        <result column="PRODUCT_ID" property="productId" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <select id="getOrderById" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select data_id as id ,AUTHORIZATION_ID as PRODUCT_ID ,ROLE_ID as USER_ID
+        from CFG_AUTHORIZATION_ROLE where data_id=#{id}
+    </select>
+</mapper>

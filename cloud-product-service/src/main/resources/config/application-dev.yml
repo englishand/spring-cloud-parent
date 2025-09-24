@@ -1,0 +1,135 @@
+server:
+  port: 9090
+  servlet:
+    context-path: /productService
+spring:
+  application:
+    name: productService
+  cloud:
+    nacos: #启动配置管理（自动加载配置）
+      config:
+#        server-addr: nacos2:8848   #如果使用docker容器化部署的化，这里使用容器名字+ :8848
+        server-addr: 127.0.0.1:8848
+        namespace: 6a7ef456-6cf1-4b81-8362-29c54f9bddd4
+        file-extension: yml
+#        group: dev
+        refresh-enabled: true
+      discovery: #将服务注册到nacos服务中心
+#        server-addr: nacos2:8848
+        server-addr: 127.0.0.1:8848
+        namespace: 6a7ef456-6cf1-4b81-8362-29c54f9bddd4
+    #配置spring cloud config信息
+#    config:
+#      uri: http://localhost:9999
+#      label: main
+#      profile: dev
+  #使用nacos作为配置中心
+  config:
+    activate:
+      on-profile: dev
+    import: nacos:productService-dev.yml
+#  datasource:
+#    driver-class-name: oracle.jdbc.driver.OracleDriver
+#    url: jdbc:oracle:thin:@10.247.163.109:1521:orctest
+#    username: suip_ac
+#    password: suip_ac
+#    initialSize: 5
+#    minIdle: 5
+#    maxActive: 20
+#    maxWait: 60000
+#    timeBetweenEvictionRunsMillis: 300000
+#    minEvictableIdleTimeMillis: 300000
+#    validationQuery: SELECT 1 from DUAL
+#    testWhileIdle: true
+#    testOnBorrow: true
+#    testOnReturn: false
+#    poolPreparedStatements: true
+#    maxPoolPreparedStatementPerConnectionSize: 20
+#    filters: stat,log4j
+#    connectionProperties:
+#      druid.stat.mergeSql: true
+#      druid.stat.slowSqlMillis: 5000
+
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    url: jdbc:mysql://10.6.58.66:3306/invest_manage_service_test?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+#    username: root
+#    password: mysql123456
+#    name: note
+#    type: com.alibaba.druid.pool.DruidDataSource
+
+  #rabbitmq配置
+  rabbitmq:
+#    host: rabbitmq  #如果使用docker容器化部署，则需要配置成docker-compose中的service名字不是容器的名字
+    host: localhost
+    username: guest
+    password: guest
+    port: 5672
+    virtual-host: /  #虚拟主机，这个配置非常重要
+    #要开启手动确认，需要我们首先关闭自动确认，关闭方式如下
+    listener:
+      simple:
+        acknowledge-mode: manual
+
+  redis:
+    database: 0
+    # Redis服务器地址
+    host: 127.0.0.1
+    # Redis服务器连接端口
+    port: 6379
+    # Redis服务器连接密码（默认为空）
+    password:
+    # password: ZlTz!@#2024
+    # 连接池最大连接数（使用负值表示没有限制）
+    jedis:
+      pool:
+        max-active: 200
+        # 连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-wait: 3000
+        # 连接池中的最大空闲连接
+        max-idle: 10
+        # 连接池中的最小空闲连接
+        min-idle: 0
+    # 连接超时时间（毫秒）
+mybatis:
+  mapper-locations: classpath:/mapper/*Mapper.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+
+# Resilience4j CircuitBreaker 按照时间：Time_based的例子
+#  10s时间窗口中当执行方法的失败率达到50%时CircuitBreaker将进入开启OPEN状态(保险丝跳闸断电)拒绝所有请求。
+#  等待20秒后，CircuitBreaker 将自动从开启OPEN状态过渡到半开HALF_OPEN状态，允许一些请求通过以测试服务是否恢复正常。
+#  如还是异常CircuitBreaker 将重新进入开启OPEN状态；如正常将进入关闭CLOSE闭合状态恢复正常处理请求。
+resilience4j:
+  ratelimiter:
+    configs:
+      default:
+        limit-for-period: 20 #在一次刷新周期内，允许执行的最大请求数
+        limit-refresh-period: 50s # 限流器每隔limitRefreshPeriod刷新一次，将允许处理的最大请求数量重置为limitForPeriod
+        timeout-duration: 1 # 线程等待权限的默认等待时间
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true #注册一个健康指示器,以便可以通过 Actuator 的健康端点监控熔断器的状态
+        failure-rate-threshold: 50 #设置50%的调用失败时打开断路器，超过失败请求百分⽐CircuitBreaker变为OPEN状态。
+        sliding-window-type: TIME_BASED # 滑动窗口的类型
+        sliding-window-size: 10 #滑动窗口的大小,配置TIME_BASED表示10秒,配置COUNT_BASED表示10个请求
+        minimum-number-of-calls: 5 #触发断路器计算失败率或慢调用率之前所需的最小样本(每个滑动窗口周期)。如果minimumNumberOfCalls为10，则必须最少记录10个样本，才会触发CircuitBreaker对于是否打开断路器的判断。
+        automatic-transition-from-open-to-half-open-enabled: true #是否启用自动从开启状态过渡到半开状态，默认值为true。如果启用，CircuitBreaker将自动从开启状态过渡到半开状态，并允许一些请求通过以测试服务是否恢复正常
+        wait-duration-in-open-state: 10s #从OPEN到HALF_OPEN状态需要等待的时间
+        permitted-number-of-calls-in-half-open-state: 3 #半开状态允许的最大请求数，默认值为10。在半开状态下，CircuitBreaker将允许最多permittedNumberOfCallsInHalfOpenState个请求通过，如果这些请求调用的失败率等于或高于50%，CircuitBreaker将重新进入开启状态。
+        event-consumer-buffer-size: 10 #事件消费者的缓冲区大小，表示事件消费者最多可以缓存 10 个事件。
+        record-exceptions:
+          - java.lang.Throwable
+          - org.springframework.web.client.HttpServerErrorException
+          - java.io.IOException
+          - feign.FeignException
+#这里配置跟配置中心一致，如果配置中心生效，这里就不会生效
+member:
+  name: "zhaohongyou dev"
+#actuator配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: refresh
