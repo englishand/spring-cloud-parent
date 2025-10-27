@@ -12,4 +12,23 @@
         select id as id ,PROJECT_CODE as ROLE_CODE ,PROJECT_NAME AS ROLE_NAME from ims_project_base
         where ID = #{id}
     </select>
+    
+    <select id="getAllProducts" resultMap="BaseResultMap">
+        select id as id ,PROJECT_CODE as ROLE_CODE ,PROJECT_NAME AS ROLE_NAME from ims_project_base
+    </select>
+    
+    <insert id="insertProduct" parameterType="org.example.entity.ProductMessage">
+        insert into ims_project_base (ID, PROJECT_CODE, PROJECT_NAME)
+        values (#{id}, #{roleCode}, #{roleName})
+    </insert>
+    
+    <update id="updateProduct" parameterType="org.example.entity.ProductMessage">
+        update ims_project_base 
+        set PROJECT_CODE = #{roleCode}, PROJECT_NAME = #{roleName}
+        where ID = #{id}
+    </update>
+    
+    <delete id="deleteProductById" parameterType="java.lang.String">
+        delete from ims_project_base where ID = #{id}
+    </delete>
 </mapper>
